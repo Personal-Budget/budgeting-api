@@ -1,0 +1,634 @@
+openapi: 3.0.3
+info:
+  title: Personal Budgeting API
+  description: API per la gestione di un sistema di budgeting personale con dashboard.
+  version: 1.0.0
+
+servers:
+  - url: https://api.budgetapp.com/v1
+
+paths:
+
+  /month-dashboard:
+    get:
+      summary: Monthly dashboard data
+      security:
+        - bearerAuth: [ ]
+      parameters:
+        - name: month
+          in: query
+          required: true
+          schema:
+            type: string
+            example: "2025-02"
+      responses:
+        '200':
+          description: Aggregated data for the monthly dashboard
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/MonthDashboard'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+
+  /year-dashboard:
+    get:
+      summary: Yearly dashboard data
+      security:
+        - bearerAuth: [ ]
+      parameters:
+        - name: year
+          in: query
+          required: true
+          schema:
+            type: string
+            example: "2025"
+      responses:
+        '200':
+          description: Aggregated data for the yearly dashboard
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/YearDashboard'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+
+
+  /categories:
+    get:
+      summary: List of user categories
+      security:
+        - bearerAuth: [ ]
+      responses:
+        '200':
+          description: List of user categories
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    description: Array of categories
+                    items:
+                      $ref: '#/components/schemas/CategoryGET'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+    post:
+      summary: Add a new category
+      security:
+        - bearerAuth: [ ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryPOST'
+      responses:
+        '201':
+          description: Category created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/CategoryGET'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+
+  /categories/{id}:
+      get:
+        summary: Get a single category by ID
+        security:
+          - bearerAuth: [ ]
+        parameters:
+          - name: id
+            in: path
+            required: true
+            schema:
+              type: number
+            description: ID of the category to retrieve
+        responses:
+          '200':
+            description: Category retrieved successfully
+            content:
+              application/json:
+                schema:
+                  type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/CategoryGET'
+                    meta:
+                      $ref: '#/components/schemas/Meta'
+
+      put:
+        summary: Update a category
+        security:
+          - bearerAuth: [ ]
+        parameters:
+          - name: id
+            in: path
+            required: true
+            schema:
+              type: number
+            description: ID of the category to update
+        requestBody:
+          required: true
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoryPOST'
+        responses:
+          '200':
+            description: Category updated successfully
+            content:
+              application/json:
+                schema:
+                  type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/CategoryGET'
+                    meta:
+                      $ref: '#/components/schemas/Meta'
+
+      delete:
+        summary: Delete a category
+        security:
+          - bearerAuth: [ ]
+        parameters:
+          - name: id
+            in: path
+            required: true
+            schema:
+              type: number
+            description: ID of the category to delete
+        responses:
+          '200':
+            description: Category deleted successfully
+            content:
+              application/json:
+                schema:
+                  type: object
+                  properties:
+                    data:
+                      type: object
+                      properties:
+                        id:
+                          type: number
+                          description: ID of the deleted category
+                    meta:
+                      $ref: '#/components/schemas/Meta'
+
+  /expenses:
+    get:
+      summary: List expenses
+      security:
+        - bearerAuth: [ ]
+      parameters:
+        - name: month
+          in: query
+          schema:
+            type: string
+            example: "2025-06"
+          description: List of user expenses (filter by month optional)
+      responses:
+        '200':
+          description: List of user expenses (filter by month optional)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    description: Array of expenses
+                    items:
+                      $ref: '#/components/schemas/ExpenseGET'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+
+    post:
+      summary: Add a new expense
+      security:
+        - bearerAuth: [ ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExpensePOST'
+      responses:
+        '201':
+          description: Expense added successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/ExpenseGET'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+
+  /expenses/{id}:
+    get:
+      summary: Get a single expense by ID
+      security:
+        - bearerAuth: [ ]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: number
+          description: ID of the expense to retrieve
+      responses:
+        '200':
+          description: Expense retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/ExpenseGET'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+
+    put:
+      summary: Update an expense
+      security:
+        - bearerAuth: [ ]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: number
+          description: ID of the expense to update
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExpensePOST'
+      responses:
+        '200':
+          description: Expense updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/ExpenseGET'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+
+    delete:
+      summary: Delete an expense
+      security:
+        - bearerAuth: [ ]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: number
+          description: ID of the expense to delete
+      responses:
+        '200':
+          description: Expense deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    description: Empty object, as the expense has been deleted
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+
+  /budgets:
+    get:
+      summary: List all user budgets
+      security:
+        - bearerAuth: [ ]
+      parameters:
+        - name: month
+          in: query
+          required: false
+          schema:
+            type: string
+            example: "2025-06"
+          description: List of user budgets (filter by month optional)
+      responses:
+        '200':
+          description: List of user budgets (filter by month optional)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    description: Array of monthly budgets
+                    items:
+                      $ref: '#/components/schemas/BudgetGET'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+
+    post:
+      summary: Set a new monthly budget
+      security:
+        - bearerAuth: [ ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BudgetPOST'
+      responses:
+        '201':
+          description: Monthly budget created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/BudgetGET'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+
+  /budgets/{id}:
+    get:
+      summary: Get a single budget by ID
+      security:
+        - bearerAuth: [ ]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: number
+          description: ID of the budget to retrieve
+      responses:
+        '200':
+          description: Budget retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/BudgetGET'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+
+    put:
+      summary: Update a monthly budget
+      security:
+        - bearerAuth: [ ]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: number
+          description: ID of the budget to update
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BudgetPOST'
+      responses:
+        '200':
+          description: Monthly budget updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/BudgetGET'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+
+    delete:
+      summary: Delete a budget
+      security:
+        - bearerAuth: [ ]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: number
+          description: ID of the budget to delete
+      responses:
+        '200':
+          description: Budget deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    description: Empty object, as the budget has been deleted
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    CategoryGET:
+      type: object
+      required: [ id, name, goal ]
+      properties:
+        id:
+          type: number
+        name:
+          type: string
+
+    CategoryPOST:
+      type: object
+      required: [ name, goal ]
+      properties:
+        name:
+          type: string
+
+    MonthDashboard:
+      type: object
+      properties:
+        month:
+          type: string
+          description: Month for the dashboard YYYY-MM
+        total_budget:
+          type: number
+          description: Total budget planned for the month
+        total_spent:
+          type: number
+          description: Total spent in the month
+        categories:
+          type: array
+          description: List of categories with spending summary
+          items:
+            type: object
+            properties:
+              category:
+                $ref: '#/components/schemas/CategoryGET'
+              spent:
+                type: number
+                description: Total spent for this category in the month
+              percentage_of_total_spent:
+                type: number
+                description: Percentage of total spent relative to this category
+              percentage_of_total_goal:
+                type: number
+                description: Percentage of total goal relative to this category
+
+    YearDashboard:
+      type: object
+      properties:
+        year:
+          type: string
+          description: Year for the dashboard (format YYYY)
+        total_spent:
+          type: number
+          description: Total spent in the given year
+        months:
+          type: array
+          description: List of months with their total spent amounts
+          items:
+            type: object
+            properties:
+              month:
+                type: string
+                description: Month (format YYYY-MM)
+              spent:
+                type: number
+                description: Total spent in that month
+        categories:
+          type: array
+          description: List of categories with average spent
+          items:
+            type: object
+            properties:
+              category:
+                $ref: '#/components/schemas/CategoryGET'
+              average_spent:
+                type: number
+                description: Average spent in the year for this category
+
+    ExpenseGET:
+      type: object
+      required: [ id, spent, category, date ]
+      properties:
+        id:
+          type: number
+        spent:
+          type: number
+        category:
+          $ref: '#/components/schemas/CategoryGET'
+          description: Full category details for this expense
+        description:
+          type: string
+          description: Optional description of the expense
+        date:
+          type: string
+          format: date
+
+    ExpensePOST:
+      type: object
+      required: [ spent, categoryId, date ]
+      properties:
+        spent:
+          type: number
+        categoryId:
+          type: number
+          description: ID of the category for this expense
+        description:
+          type: string
+          description: Optional description of the expense
+        date:
+          type: string
+          format: date
+
+    BudgetGET:
+      type: object
+      properties:
+        id:
+          type: number
+          description: ID of the budget
+        month:
+          type: string
+          description:
+            Month for the budget (format YYYY-MM)
+        totalBudget:
+          type: number
+          description: Total budget amount for the month
+        categories:
+          type: array
+          description: List of categories included in this budget
+          items:
+            type: object
+            properties:
+              category:
+                $ref: '#/components/schemas/CategoryGET'
+                description: Full category details
+              goal:
+                type: number
+                description: Budget goal for this category
+
+    BudgetPOST:
+      type: object
+      required: [ month, totalBudget, categories ]
+      properties:
+        month:
+          type: string
+          description:
+            Month for which the budget is set (format YYYY-MM)
+        totalBudget:
+          type: number
+          description: Total budget amount for the month
+        categories:
+          type: array
+          description: List of categories included in this budget
+          items:
+            type: object
+            required: [ id, goal ]
+            properties:
+              id:
+                type: number
+                description: ID of the category
+              goal:
+                type: number
+                description: Budget goal for this category
+
+    Meta:
+      type: object
+      properties:
+        request_id:
+          type: string
+          description: Unique request ID (for tracing/debugging)
+        generated_at:
+          type: string
+          format: date-time
+          description: Timestamp when the response was generated
